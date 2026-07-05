@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+  <meta name="theme-color" content="#060612"/>
+  <title>Tarjimon</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+
+<div class="bg-orbs" aria-hidden="true">
+  <div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div>
+</div>
+
+<div id="toast" class="toast" role="alert" aria-live="assertive"></div>
+
+<!-- Hidden file inputs -->
+<input type="file" id="galleryInput" accept="image/*" style="display:none"/>
+<input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none"/>
+
+<div class="app">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      </div>
+      <span class="brand-name">Tarjimon</span>
+    </div>
+    <div class="header-actions">
+      <button class="status-badge" id="statusBadge"><span id="statusIcon">⭐</span><span id="statusText">Pro</span></button>
+      <button class="hdr-btn" id="themeToggleBtn" title="Dark/Light mode" aria-label="Toggle theme">🌙</button>
+      <button class="hdr-btn" id="uiLangBtn" title="App language" aria-label="Choose app language">🌐</button>
+      <button class="hdr-btn" id="historyBtn" aria-label="History">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- Language switcher -->
+    <div class="lang-switcher">
+      <button class="lang-pill active" id="srcLangBtn">
+        <span class="lp-flag" id="srcFlag">🇺🇿</span>
+        <span class="lp-name" id="srcLangName">O'zbek</span>
+        <svg class="lp-chev" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <button class="swap-btn" id="swapBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
+      </button>
+      <button class="lang-pill" id="tgtLangBtn">
+        <span class="lp-flag" id="tgtFlag">🇷🇺</span>
+        <span class="lp-name" id="tgtLangName">Русский</span>
+        <svg class="lp-chev" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+    </div>
+
+    <!-- Input card -->
+    <div class="card input-card">
+      <div class="card-label">
+        <div class="label-dot dot-blue"></div>
+        <span id="inputLangLabel">O'zbek</span>
+        <div style="margin-left:auto;display:flex;gap:4px;align-items:center">
+          <button class="icon-btn" id="autoSpeakBtn" title="Auto-read">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 010 7.07"/><path d="M19.07 4.93a10 10 0 010 14.14"/></svg>
+          </button>
+          <button class="icon-btn" id="clearBtn">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+      <textarea id="sourceInput" class="source-area" rows="3"></textarea>
+      <div class="card-footer">
+        <span class="char-counter" id="charCount">0</span>
+        <button class="translate-btn" id="translateBtn">
+          <span class="tb-text" data-i18n="translate_btn">Tarjima</span>
+          <div class="tb-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Output card -->
+    <div class="card output-card">
+      <div class="card-label">
+        <div class="label-dot dot-purple"></div>
+        <span id="outputLangLabel">Русский</span>
+        <div class="output-actions">
+          <button class="out-btn" id="copyBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+          <button class="out-btn" id="speakBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 010 7.07"/></svg></button>
+        </div>
+      </div>
+
+      <div class="idle-state" id="idleState">
+        <div class="idle-graphic"><div class="idle-ring r1"></div><div class="idle-ring r2"></div><div class="idle-ring r3"></div><div class="idle-center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 8l4 4-4 4M11 12h8" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+        <p class="idle-text" data-i18n="idle_text">Tarjima bu yerda ko'rinadi</p>
+      </div>
+
+      <div class="loading-state" id="loadingState">
+        <div class="wave-bars"><span></span><span></span><span></span><span></span><span></span></div>
+        <p id="loadingLabel" data-i18n="loading">Tarjima qilinmoqda...</p>
+      </div>
+
+      <div class="result-block" id="resultBlock">
+        <div class="ocr-tag" id="ocrTag" style="display:none">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6M9 12h6M9 15h4"/></svg>
+          <span data-i18n="ocr_tag">Rasmdan o'qildi</span>
+        </div>
+        <div class="ocr-source" id="ocrSource" style="display:none">
+          <span class="ocr-src-label" data-i18n="orig_text">Asl matn:</span>
+          <p class="ocr-src-text" id="ocrSourceText"></p>
+        </div>
+        <p class="result-text" id="resultText" aria-live="polite"></p>
+        <div class="ai-tag"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/></svg> Gemini AI</div>
+      </div>
+    </div>
+
+    <!-- PDF Progress -->
+    <div class="pdf-progress" id="pdfProgress">
+      <div class="pdf-prog-info">
+        <span id="pdfProgText">PDF o'qilmoqda...</span>
+        <span id="pdfProgPct">0%</span>
+      </div>
+      <div class="pdf-prog-bar"><div class="pdf-prog-fill" id="pdfProgFill"></div></div>
+    </div>
+
+    <!-- Limit bar -->
+    <div class="limit-bar" id="limitBar" style="display:none">
+      <div class="limit-info"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span id="limitText">0/15</span></div>
+      <button class="limit-upgrade-btn" id="limitUpgradeBtn" data-i18n="upgrade_btn">⭐ Pro</button>
+    </div>
+
+    <!-- AD BANNER -->
+    <div class="ad-banner" id="adBanner">
+      <div class="ad-empty" data-i18n="ad_text">📢 Reklama joyi · Bog'lanish: @Ai_migrant_bot</div>
+    </div>
+
+    <!-- Quick phrases -->
+    <section class="phrases-section">
+      <h3 class="section-title">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        <span data-i18n="quick_phrases">Tez iboralar</span>
+      </h3>
+      <div class="phrases-grid" id="phrasesGrid"></div>
+    </section>
+
+  </main>
+
+  <!-- BOTTOM BAR -->
+  <div class="bottom-bar">
+    <button class="bb-btn" id="suhbatBtn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z"/></svg>
+      <span data-i18n="chat_tab">Suhbat</span>
+    </button>
+    <button class="mic-btn" id="micBtn">
+      <div class="mic-waves"><div class="mw mw1"></div><div class="mw mw2"></div><div class="mw mw3"></div></div>
+      <div class="mic-body">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+      </div>
+    </button>
+    <button class="bb-btn" id="camMenuBtn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      <span data-i18n="camera_tab">Kamera</span>
+    </button>
+    <button class="bb-btn" id="moreBtn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+      <span data-i18n="more_tab">Boshqa</span>
+    </button>
+  </div>
+
+</div><!-- /.app -->
+
+<!-- MIC OVERLAY -->
+<div class="mic-overlay" id="micOverlay">
+  <div class="mic-modal">
+    <div class="mic-anim">
+      <div class="mic-pulse p1"></div><div class="mic-pulse p2"></div><div class="mic-pulse p3"></div>
+      <div class="mic-icon-wrap"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></div>
+    </div>
+    <p class="mic-title" data-i18n="mic_title">Gapiring...</p>
+    <p class="mic-hint" id="micHintLang">🇺🇿 O'zbek</p>
+    <p class="mic-interim" id="micInterim"></p>
+    <button class="mic-stop-btn" id="micStopBtn" data-i18n="mic_stop">✓ Tayyor — Tarjima qil</button>
+  </div>
+</div>
+
+<!-- CAMERA MENU -->
+<div class="sheet-overlay" id="camMenuOverlay" aria-hidden="true">
+  <div class="bottom-sheet cam-menu-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header"><h2 data-i18n="cam_menu_title">Rasm tarjimasi 📷</h2></div>
+    <div class="cam-menu-grid">
+      <button class="cam-opt" id="camCameraBtn">
+        <div class="cam-opt-icon">📷</div>
+        <span class="cam-opt-label" data-i18n="cam_camera">Kamera</span>
+        <span class="cam-opt-sub" data-i18n="cam_camera_sub">Rasm olib tarjima</span>
+      </button>
+      <button class="cam-opt" id="camGalleryBtn">
+        <div class="cam-opt-icon">🖼️</div>
+        <span class="cam-opt-label" data-i18n="cam_gallery">Galereya</span>
+        <span class="cam-opt-sub" data-i18n="cam_gallery_sub">Rasmdan tanlash</span>
+      </button>
+      <button class="cam-opt" id="camLiveBtn">
+        <div class="cam-opt-icon">🎥</div>
+        <span class="cam-opt-label" data-i18n="cam_live">Live</span>
+        <span class="cam-opt-sub" data-i18n="cam_live_sub">Real-time tarjima</span>
+      </button>
+      <button class="cam-opt" id="camPdfBtn">
+        <div class="cam-opt-icon">📄</div>
+        <span class="cam-opt-label" data-i18n="cam_pdf">PDF / Kitob</span>
+        <span class="cam-opt-sub" data-i18n="cam_pdf_sub">Ko'p sahifali tarjima</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MORE SHEET -->
+<div class="sheet-overlay" id="moreOverlay" aria-hidden="true">
+  <div class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header"><h2 data-i18n="more_tab">Boshqa</h2></div>
+    <div class="cam-menu-grid">
+      <button class="cam-opt" id="morePdfBtn">
+        <div class="cam-opt-icon">📄</div>
+        <span class="cam-opt-label" data-i18n="more_pdf">PDF tarjima</span>
+        <span class="cam-opt-sub" data-i18n="cam_pdf_sub">Ko'p sahifali kitob</span>
+      </button>
+      <button class="cam-opt" id="moreFeedbackBtn">
+        <div class="cam-opt-icon">💬</div>
+        <span class="cam-opt-label" data-i18n="more_feedback">Taklif &amp; Shikoyat</span>
+        <span class="cam-opt-sub" data-i18n="more_feedback_sub">Fikringizni bildiring</span>
+      </button>
+      <button class="cam-opt" id="moreDonateBtn">
+        <div class="cam-opt-icon">💝</div>
+        <span class="cam-opt-label" data-i18n="more_donate">Ehson</span>
+        <span class="cam-opt-sub" data-i18n="more_donate_sub">Loyihani qo'llab-quvvatlang</span>
+      </button>
+      <button class="cam-opt" id="moreAiBtn">
+        <div class="cam-opt-icon">🤖</div>
+        <span class="cam-opt-label" data-i18n="ai_chat_title">AI Suhbat</span>
+        <span class="cam-opt-sub" data-i18n="more_ai_sub">Aqlli yordamchi</span>
+      </button>
+      <button class="cam-opt" id="moreProBtn">
+        <div class="cam-opt-icon">⭐</div>
+        <span class="cam-opt-label" data-i18n="more_pro">Pro obuna</span>
+        <span class="cam-opt-sub" data-i18n="more_pro_sub">Cheksiz tarjima</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- FEEDBACK SHEET -->
+<div class="sheet-overlay" id="feedbackOverlay" aria-hidden="true">
+  <div class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header"><h2 data-i18n="more_feedback">Taklif &amp; Shikoyat</h2><button class="sheet-close" id="feedbackCloseBtn">✕</button></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--border)">
+      <button class="fb-cat selected" data-cat="suggestion" id="fbCatSuggestion">💡 <span data-i18n="fb_suggestion">Taklif</span></button>
+      <button class="fb-cat" data-cat="complaint" id="fbCatComplaint">😤 <span data-i18n="fb_complaint">Shikoyat</span></button>
+      <button class="fb-cat" data-cat="bug" id="fbCatBug">🐛 <span data-i18n="fb_bug">Xato</span></button>
+      <button class="fb-cat" data-cat="praise" id="fbCatPraise">🌟 <span data-i18n="fb_praise">Maqtov</span></button>
+    </div>
+    <div style="padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+      <textarea class="fb-textarea" id="fbTextarea" rows="5" maxlength="1000" data-i18n-placeholder="fb_placeholder"></textarea>
+      <button class="fb-send" id="fbSendBtn" data-i18n="fb_send">Yuborish</button>
+    </div>
+  </div>
+</div>
+
+<!-- DONATE SHEET -->
+<div class="sheet-overlay" id="donateOverlay" aria-hidden="true">
+  <div class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <div class="donate-header">
+      <span class="donate-icon">💝</span>
+      <div class="donate-title" data-i18n="donate_title">Ehson qiling</div>
+      <p class="donate-sub" data-i18n="donate_sub">Dasturimiz yanada rivojlanishi uchun oz hissangizni qo'shing</p>
+    </div>
+    <div class="donate-cards" id="donateCardsContainer"></div>
+  </div>
+</div>
+
+<!-- LIVE CAMERA -->
+<div class="live-cam-overlay" id="liveCamOverlay">
+  <div class="live-cam-ui">
+    <video id="liveCamVideo" autoplay playsinline muted></video>
+    <div class="live-cam-controls">
+      <button class="lc-btn close-lc" id="closeLiveCam" data-i18n="close">✕ Yopish</button>
+      <button class="lc-btn capture-lc" id="captureLiveCam" data-i18n="cam_translate">📷 Tarjima qil</button>
+    </div>
+    <div class="live-cam-result" id="liveCamResult" style="display:none">
+      <p class="lcr-src" id="liveCamSrc"></p>
+      <p class="lcr-tgt" id="liveCamTgt"></p>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORY -->
+<div class="sheet-overlay" id="historyOverlay" aria-hidden="true">
+  <div class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h2 data-i18n="history_title">Tarix</h2>
+      <button class="sheet-clear" id="clearHistoryBtn" data-i18n="clear">O'chirish</button>
+    </div>
+    <div class="sheet-body" id="historyBody">
+      <div class="sheet-empty" id="historyEmpty">
+        <div class="empty-icon-wrap"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        <p data-i18n="history_empty">Tarix bo'sh</p>
+        <span data-i18n="history_empty_sub">Tarjimalar bu yerda saqlanadi</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TRANSLATION LANGUAGE PICKER -->
+<div class="sheet-overlay" id="langOverlay" aria-hidden="true">
+  <div class="bottom-sheet lang-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header"><h2 id="langSheetTitle" data-i18n="select_lang">Til tanlash</h2></div>
+    <div class="lang-grid" id="langGrid"></div>
+  </div>
+</div>
+
+<!-- APP UI LANGUAGE PICKER -->
+<div class="sheet-overlay" id="appLangOverlay" aria-hidden="true">
+  <div class="bottom-sheet lang-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header"><h2 data-i18n="app_lang_title">Dastur tili / App language</h2></div>
+    <div class="lang-grid" id="appLangGrid"></div>
+  </div>
+</div>
+
+<!-- SUHBAT (2-person conversation) -->
+<div class="sheet-overlay" id="suhbatOverlay" aria-hidden="true">
+  <div class="bottom-sheet suhbat-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h2 data-i18n="conv_title">💬 Suhbat rejimi</h2>
+      <button class="sheet-close" id="suhbatAiBtn">🤖 AI</button>
+    </div>
+    <div class="suhbat-langs">
+      <button class="su-lang-btn" id="suLangABtn"><span id="suFlagA">🇺🇿</span><span id="suNameA">O'zbek</span></button>
+      <span style="color:var(--text3);font-size:18px">⇄</span>
+      <button class="su-lang-btn" id="suLangBBtn"><span id="suFlagB">🇷🇺</span><span id="suNameB">Русский</span></button>
+    </div>
+    <div class="suhbat-bubbles" id="suhbatBubbles">
+      <div class="su-empty" data-i18n="conv_hint">Quyidagi tugmalardan birini bosing va gapiring</div>
+    </div>
+    <div class="suhbat-btns">
+      <button class="su-mic-btn side-a" id="suMicA">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/></svg>
+        <span id="suNameABtn">O'zbek</span>
+      </button>
+      <button class="su-mic-btn side-b" id="suMicB">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/></svg>
+        <span id="suNameBBtn">Русский</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- AI SUHBAT -->
+<div class="sheet-overlay" id="aiChatOverlay" aria-hidden="true">
+  <div class="bottom-sheet ai-chat-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h2 data-i18n="ai_chat_title">🤖 AI Suhbatdosh</h2>
+      <button class="sheet-close" id="closeAiChat">✕</button>
+    </div>
+    <div class="ai-settings">
+      <div class="ai-set-row">
+        <span class="ai-set-label" data-i18n="lang_label">Til:</span>
+        <div class="ai-lang-pills" id="aiLangPills">
+          <button class="ai-lp selected" data-lang="ru">🇷🇺 <span data-i18n="lang_ru">Rus</span></button>
+          <button class="ai-lp" data-lang="en">🇬🇧 <span data-i18n="lang_en">Ing</span></button>
+          <button class="ai-lp" data-lang="tr">🇹🇷 <span data-i18n="lang_tr">Turk</span></button>
+          <button class="ai-lp" data-lang="kk">🇰🇿 <span data-i18n="lang_kk">Qoz</span></button>
+          <button class="ai-lp" data-lang="tg">🇹🇯 <span data-i18n="lang_tg">Toj</span></button>
+          <button class="ai-lp" data-lang="ky">🇰🇬 <span data-i18n="lang_ky">Qir</span></button>
+          <button class="ai-lp" data-lang="hi">🇮🇳 <span data-i18n="lang_hi">Hind</span></button>
+          <button class="ai-lp" data-lang="uz">🇺🇿 <span data-i18n="lang_uz">O'z</span></button>
+        </div>
+      </div>
+      <div class="ai-set-row">
+        <span class="ai-set-label" data-i18n="topic_label">Mavzu:</span>
+        <div class="ai-topic-pills">
+          <button class="ai-tp selected" data-topic="erkin" data-i18n="topic_free">🎯 Erkin</button>
+          <button class="ai-tp" data-topic="ish" data-i18n="topic_work">💼 Ish</button>
+          <button class="ai-tp" data-topic="hayot" data-i18n="topic_life">🌱 Hayot</button>
+          <button class="ai-tp" data-topic="sevgi" data-i18n="topic_love">❤️ Sevgi</button>
+          <button class="ai-tp" data-topic="kundalik" data-i18n="topic_daily">🛒 Kundalik</button>
+        </div>
+      </div>
+      <div class="ai-set-row">
+        <span class="ai-set-label" data-i18n="voice_label">Ovoz:</span>
+        <div class="ai-voice-pills">
+          <button class="ai-vp selected" data-gender="female" data-i18n="voice_female">👩 Alisa</button>
+          <button class="ai-vp" data-gender="male" data-i18n="voice_male">👨 Sardor</button>
+        </div>
+      </div>
+    </div>
+    <div class="ai-messages" id="aiMessages">
+      <div class="ai-welcome">
+        <div class="ai-avatar">🤖</div>
+        <div class="ai-bubble ai-msg" data-i18n="ai_welcome">Salom! Men AI suhbatdoshingizman. Til o'rganishga yordam beraman!</div>
+      </div>
+    </div>
+    <div class="ai-input-area">
+      <button class="ai-mic-btn" id="aiMicBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+      </button>
+      <input type="text" class="ai-text-input" id="aiTextInput"/>
+      <button class="ai-send-btn" id="aiSendBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- PRO SHEET -->
+<div class="sheet-overlay" id="proOverlay" aria-hidden="true">
+  <div class="bottom-sheet pro-sheet">
+    <div class="sheet-handle"></div>
+    <div class="pro-top">
+      <div class="pro-crown">⭐</div>
+      <h2>Tarjimon <span class="pro-word">Pro</span></h2>
+      <p data-i18n="pro_sub">Cheksiz AI tarjima — Telegram Stars orqali</p>
+    </div>
+    <div class="pro-features">
+      <div class="pro-feat"><span class="pf-icon">✦</span><span data-i18n="pro_f1">Cheksiz kunlik tarjima</span></div>
+      <div class="pro-feat"><span class="pf-icon">✦</span><span data-i18n="pro_f2">8 til tarjimasi</span></div>
+      <div class="pro-feat"><span class="pf-icon">✦</span><span data-i18n="pro_f3">📷 Rasm & Live kamera</span></div>
+      <div class="pro-feat"><span class="pf-icon">✦</span><span data-i18n="pro_f4">🤖 AI suhbatdosh</span></div>
+    </div>
+    <div class="plan-tabs">
+      <button class="plan-tab" id="plan1m" data-plan="1m"><span class="pt-label" data-i18n="plan_1m">1 oy</span><span class="pt-price">250 ⭐</span><span class="pt-usd">~$5</span></button>
+      <button class="plan-tab" id="plan3m" data-plan="3m"><span class="pt-badge" data-i18n="plan_popular">Mashhur</span><span class="pt-label" data-i18n="plan_3m">3 oy</span><span class="pt-price">750 ⭐</span><span class="pt-usd">~$15</span></button>
+      <button class="plan-tab selected" id="plan12m" data-plan="12m"><span class="pt-badge best" data-i18n="plan_best">Tejamkor</span><span class="pt-label" data-i18n="plan_12m">12 oy</span><span class="pt-price">1750 ⭐</span><span class="pt-usd">~$35</span></button>
+    </div>
+    <div class="stars-info">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="#f59e0b"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/></svg>
+      <span data-i18n="stars_info">Telegram Stars — karta, Google Pay, Apple Pay.</span>
+    </div>
+    <button class="pro-cta" id="proCta">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/></svg>
+      <span id="proCtaText" data-i18n="pay_btn">Stars bilan to'lash</span>
+    </button>
+    <p class="pro-note" data-i18n="pro_note">Istalgan vaqt bekor qilish mumkin</p>
+  </div>
+</div>
+
+<canvas id="snapCanvas" style="display:none"></canvas>
+<input type="file" id="pdfInput" accept="application/pdf" style="display:none"/>
+<script src="app.js"></script>
+</body>
+</html>
